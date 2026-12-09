@@ -1,17 +1,26 @@
-# Rank tracker
+# rank-tracker
 
-Given one account's latest rank snapshot, this module updates its season peak,
-per-game LP changes, and session baseline. I cleaned it up from the rank card
-of XARO Nexus (https://nexus.xaro.workers.dev), a stream overlay service.
+Canonical rank-state, peak-tier and session LP delta engine extracted from [XARO Nexus](https://nexus.xaro.workers.dev), a live Cloudflare Workers stream overlay and bot platform used by ~24 active League of Legends streamers.
 
-Run `node --test` from this directory with Node.js 24.
+- **Pain solved:** Polling Riot APIs independently from overlays, Twitch commands and Discord bots burns rate limits and creates inconsistent LP deltas across season resets, placements and multi-tier apex ladders.
+- **Outcome:** One canonical state transition engine computes accurate per-game LP deltas, season peaks and session totals across Master / Grandmaster / Challenger without external dependencies.
 
-- Wins plus losses identifies a game within a season. A delta is recorded when
-  two ranked snapshots are exactly one game apart.
-- A ranked snapshot below the last ranked game count starts a new season. The
-  last ranked count is kept through unranked polls so placements can reset it.
-- The baseline stores starting ladder points, wins, and losses for computing
-  session totals. Timestamps are Unix seconds supplied by the caller. Sessions
-  can restart at local midnight, after a game gap, at stream start, or manually.
-- Master, Grandmaster, and Challenger share a ladder-points origin. The peak
-  compares tiers separately.
+## Design rules
+
+- **Game identity:** `wins + losses` identifies a game within a season. A delta is recorded only when two ranked snapshots are exactly one game apart.
+- **Season resets:** A ranked snapshot below the last ranked game count starts a new season; the last ranked count is preserved through unranked polls so placements reset cleanly.
+- **Session baselines:** Tracks starting ladder points, wins and losses using caller-supplied Unix timestamps. Sessions can reset at local midnight, after an inactivity gap, at stream start, or manually.
+- **Apex ladder math:** Master, Grandmaster and Challenger share one continuous LP origin while tier peaks compare tiers separately.
+
+## Run tests (Node.js 24+)
+
+```bash
+node --test
+```
+
+18 unit tests covering LP deltas, promotions, demotions, apex-tier math, unranked polls, season resets and session rollover.
+
+## Live platform & portfolio
+
+- Live service: [nexus.xaro.workers.dev](https://nexus.xaro.workers.dev)
+- Interactive widget demo & architecture walkthrough: [daniel-arnaut.pages.dev](https://daniel-arnaut.pages.dev/#shipped)
