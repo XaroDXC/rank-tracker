@@ -1,6 +1,8 @@
 # rank-tracker
 
-Canonical rank-state, peak-tier and session LP delta engine extracted from [XARO Nexus](https://nexus.xaro.workers.dev), a live Cloudflare Workers stream overlay and bot platform used by ~24 active League of Legends streamers.
+[![CI](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml)
+
+Canonical rank-state, peak-tier and session LP delta engine extracted from [XARO Nexus](https://nexus.xaro.workers.dev), a live Cloudflare Workers stream overlay and bot platform used by ~24 active League of Legends streamers (self-reported live telemetry).
 
 - **Pain solved:** Polling Riot APIs independently from overlays, Twitch commands and Discord bots burns rate limits and creates inconsistent LP deltas across season resets, placements and multi-tier apex ladders.
 - **Outcome:** One canonical state transition engine computes accurate per-game LP deltas, season peaks and session totals across Master / Grandmaster / Challenger without external dependencies.
