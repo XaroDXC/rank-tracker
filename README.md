@@ -1,28 +1,37 @@
 # rank-tracker
 
-[![CI](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml)
+[![tests](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml)
 
-Canonical rank-state, peak-tier and session LP delta engine extracted from [XARO Nexus](https://nexus.xaro.workers.dev), a live Cloudflare Workers stream overlay and bot platform used by ~24 active League of Legends streamers (self-reported live telemetry).
+Works out how much rank a League of Legends player won or lost in each game, using nothing but two snapshots of their profile.
 
-- **Pain solved:** Polling Riot APIs independently from overlays, Twitch commands and Discord bots burns rate limits and creates inconsistent LP deltas across season resets, placements and multi-tier apex ladders.
-- **Outcome:** One canonical state transition engine computes accurate per-game LP deltas, season peaks and session totals across Master / Grandmaster / Challenger without external dependencies.
+```ts
+import { nextState } from "./src/tracker.ts"
 
-## Design rules
+const before = { tier: "GOLD", division: "IV", lp: 95, wins: 3, losses: 2 } as const
+const after  = { tier: "GOLD", division: "III", lp: 18, wins: 4, losses: 2 } as const
 
-- **Game identity:** `wins + losses` identifies a game within a season. A delta is recorded only when two ranked snapshots are exactly one game apart.
-- **Season resets:** A ranked snapshot below the last ranked game count starts a new season; the last ranked count is preserved through unranked polls so placements reset cleanly.
-- **Session baselines:** Tracks starting ladder points, wins and losses using caller-supplied Unix timestamps. Sessions can reset at local midnight, after an inactivity gap, at stream start, or manually.
-- **Apex ladder math:** Master, Grandmaster and Challenger share one continuous LP origin while tier peaks compare tiers separately.
+const first = nextState(null, before, 100, { mode: "never" })
+nextState(first, after, 200, { mode: "never" }).deltas   // { 6: 23 }, game 6 gave +23
+```
 
-## Run tests (Node.js 24+)
+It comes from [XARO Nexus](https://nexus.xaro.workers.dev), my free toolkit for streamers. The overlay, the Twitch bot and the Discord bot used to ask the game's API separately. They kept hitting its limits and sometimes showed different numbers. Now they all read one result from this code.
+
+## The awkward cases
+
+- A promotion moves you to a new division, and the points still add up.
+- If two games were played between snapshots, it doesn't guess which one gave what.
+- A new season starts the count again.
+- Master, Grandmaster and Challenger share one ladder.
+- A stream session can reset at midnight, after a break, when the stream starts, or by hand.
+
+## Run the tests
+
+Node.js 24 or newer, nothing to install.
 
 ```bash
 node --test
 ```
 
-18 unit tests covering LP deltas, promotions, demotions, apex-tier math, unranked polls, season resets and session rollover.
+## Who wrote it
 
-## Live platform & portfolio
-
-- Live service: [nexus.xaro.workers.dev](https://nexus.xaro.workers.dev)
-- Interactive widget demo & architecture walkthrough: [daniel-arnaut.pages.dev](https://daniel-arnaut.pages.dev/#shipped)
+AI agents wrote the code. I decided what it should do and what counts as a failure, and a second AI model reviewed it.
