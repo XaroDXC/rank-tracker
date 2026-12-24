@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/XaroDXC/rank-tracker/actions/workflows/ci.yml)
 
-Works out how much rank a League of Legends player won or lost in each game, using nothing but two snapshots of their profile.
+Works out how much rank a League of Legends player won or lost in each game, from two snapshots of their profile.
 
 ```ts
 import { nextState } from "./src/tracker.ts"
@@ -32,6 +32,6 @@ Node.js 24 or newer, nothing to install.
 node --test
 ```
 
-## Who wrote it
+## How it was made
 
-AI agents wrote the code. I decided what it should do and what counts as a failure, and a second AI model reviewed it.
+I designed it and decided what counts as a failure. The code was written with AI agents, and a second model reviewed it.
